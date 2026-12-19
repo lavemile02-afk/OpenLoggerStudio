@@ -1,0 +1,26 @@
+[package]
+name = "driver-wasm"
+description = "Loads a driver component and runs it behind the driver trait."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+core-driver = { path = "../core-driver" }
+core-model = { path = "../core-model" }
+# No default features: no compilation cache, no WASI, no async runtime.
+wasmtime = { version = "51.0.2", default-features = false, features = [
+    "component-model",
+    "cranelift",
+    "parallel-compilation",
+    "runtime",
+    "std",
+] }
+
+[dev-dependencies]
+transport-recorder = { path = "../transport-recorder" }
+transport-replay = { path = "../transport-replay" }
+
+[lints]
+workspace = true

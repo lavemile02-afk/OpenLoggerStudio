@@ -1,0 +1,13 @@
+[package]
+name = "transport-replay"
+description = "Transport implementation: replay."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+core-driver = { path = "../core-driver" }
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "core-model"
+description = "Common data model: time series, channels, quantities, events, metadata."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+core-units = { path = "../core-units" }
+
+[lints]
+workspace = true

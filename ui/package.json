@@ -1,0 +1,27 @@
+{
+  "name": "openloggerstudio-ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "build": "vite build --mode svelte",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "build:svelte": "vite build --mode svelte",
+    "build:solid": "vite build --mode solid"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "solid-js": "1.9.20",
+    "svelte": "5.60.0",
+    "uplot": "1.6.32"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tauri-apps/cli": "2.13.0",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vite-plugin-solid": "2.11.17"
+  }
+}

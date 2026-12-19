@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Open Logger Studio",
+  "version": "0.0.0",
+  "identifier": "org.openloggerstudio.app",
+  "build": { "frontendDist": "../../ui/dist" },
+  "app": {
+    "windows": [{ "title": "Open Logger Studio", "width": 1100, "height": 700,
+      "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-networking --disable-component-update --disable-sync --disable-domain-reliability --no-pings --proxy-server=127.0.0.1:9 --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE localhost\"" }],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src olsscreen: http://olsscreen.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "windows": { "webviewInstallMode": { "type": "skip" } }
+  }
+}

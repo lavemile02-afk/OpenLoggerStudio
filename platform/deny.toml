@@ -1,0 +1,61 @@
+# Configuration of cargo-deny for the platform sub-workspace.
+# The acceptance list mirrors the application audit (see ../deny.toml and
+# ../docs/dependencies.md).
+
+[graph]
+# Platforms the platform is built for.
+targets = [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+]
+all-features = true
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+# BSD-2-Clause comes with zstd-sys (via wasmtime's cache); BSD-3-Clause,
+# Unicode-3.0 and Zlib are permissive; MPL-2.0 is file-level copyleft.
+# The acceptance list mirrors the application audit (see ../deny.toml and
+# ../docs/dependencies.md), plus BSD-2-Clause for the platform host.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+    "Apache-2.0 WITH LLVM-exception",
+]
+unused-allowed-license = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+
+[bans]
+multiple-versions = "warn"
+# The platform works offline: no network client, server, TLS stack or updater.
+# socket2 is absent from this list on purpose: it comes with tokio's "net"
+# feature, an unconditional dependency of wasmtime-wasi, so it cannot be
+# banned without dropping wasmtime-wasi. The host opens no sockets itself
+# and the guest world has no wasi:sockets.
+deny = [
+    { crate = "attohttpc" },
+    { crate = "curl" },
+    { crate = "h2" },
+    { crate = "hyper" },
+    { crate = "isahc" },
+    { crate = "native-tls" },
+    { crate = "openssl" },
+    { crate = "quinn" },
+    { crate = "reqwest" },
+    { crate = "rustls" },
+    { crate = "ssh2" },
+    { crate = "surf" },
+    { crate = "tungstenite" },
+    { crate = "ureq" },
+]

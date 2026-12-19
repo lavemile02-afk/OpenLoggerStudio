@@ -1,0 +1,256 @@
+package openlogger:driver@0.1.0;
+
+interface types {
+  variant error {
+    unsupported,
+    cancelled,
+    timeout,
+    disconnected,
+    invalid-data(string),
+    other(string),
+  }
+
+  record identity {
+    vendor: string,
+    model: option<string>,
+    serial: option<string>,
+    firmware: option<string>,
+  }
+
+  record reading {
+    label: string,
+    value: f64,
+    unit: option<string>,
+  }
+
+  record device-state {
+    state: string,
+    battery-percent: option<f64>,
+    memory-used-percent: option<f64>,
+    live: list<reading>,
+  }
+
+  record blob {
+    name: string,
+    media-type: string,
+    bytes: list<u8>,
+  }
+
+  record recording {
+    device: identity,
+    parts: list<blob>,
+    host-time-micros: s64,
+    device-time-micros: option<s64>,
+  }
+
+  variant value {
+    boolean(bool),
+    integer(s64),
+    number(f64),
+    text(string),
+    instant(s64),
+  }
+
+  variant field-kind {
+    boolean,
+    integer,
+    number,
+    text,
+    instant,
+    choice(list<string>),
+  }
+
+  record field {
+    id: string,
+    label: string,
+    kind: field-kind,
+    default-value: option<value>,
+    minimum: option<f64>,
+    maximum: option<f64>,
+    unit: option<string>,
+    help: option<string>,
+  }
+
+  record setting {
+    id: string,
+    value: value,
+  }
+
+  record export-format {
+    id: string,
+    label: string,
+    // Of the file written, without the dot.
+    file-extension: string,
+  }
+
+  record action {
+    id: string,
+    label: string,
+    writes: bool,
+    destructive: bool,
+    fields: list<field>,
+  }
+}
+
+interface host {
+  use types.{error};
+
+  now-micros: func() -> s64;
+  utc-offset-seconds: func() -> s32;
+  sleep-ms: func(duration: u32) -> result<_, error>;
+  progress: func(done: u64, total: option<u64>);
+  log: func(message: string);
+}
+
+interface transports {
+  use types.{error};
+
+  // What is sent starts with the report identifier (0 for a device without
+  // numbered reports); a feature report read back starts with it too, and
+  // `length` counts it. An input report starts with it only when the device
+  // numbers its reports. The manifest must declare the device.
+  resource hid {
+    write-report: func(data: list<u8>) -> result<_, error>;
+    read-report: func(timeout-ms: u32) -> result<list<u8>, error>;
+    send-feature: func(data: list<u8>) -> result<_, error>;
+    get-feature: func(report-id: u8, length: u32) -> result<list<u8>, error>;
+  }
+
+  // parity: 0 none, 1 odd, 2 even; stop-bits: 1 or 2. `read` returns an empty list when nothing arrived in time.
+  resource serial {
+    configure: func(baud: u32, data-bits: u8, parity: u8, stop-bits: u8) -> result<_, error>;
+    set-lines: func(dtr: bool, rts: bool) -> result<_, error>;
+    send-break: func(duration-ms: u32) -> result<_, error>;
+    write: func(data: list<u8>) -> result<_, error>;
+    read: func(max: u32, timeout-ms: u32) -> result<list<u8>, error>;
+  }
+
+  resource ble {
+    read: func(service: string, characteristic: string) -> result<list<u8>, error>;
+    write: func(service: string, characteristic: string, data: list<u8>, with-response: bool)
+      -> result<_, error>;
+    subscribe: func(service: string, characteristic: string) -> result<_, error>;
+    next-notification: func(timeout-ms: u32) -> result<tuple<string, list<u8>>, error>;
+  }
+
+  resource file {
+    name: func() -> string;
+    size: func() -> u64;
+    read-at: func(offset: u64, length: u32) -> result<list<u8>, error>;
+  }
+
+  resource volume {
+    entries: func(path: string) -> result<list<string>, error>;
+    open: func(path: string) -> result<file, error>;
+    write-new: func(path: string, data: list<u8>) -> result<_, error>;
+    replace: func(path: string, data: list<u8>) -> result<_, error>;
+  }
+
+  variant connection {
+    usb-hid(hid),
+    serial-port(serial),
+    bluetooth(ble),
+    folder(volume),
+  }
+
+  // Same choice, lent to the driver for the duration of one call.
+  variant link {
+    usb-hid(borrow<hid>),
+    serial-port(borrow<serial>),
+    bluetooth(borrow<ble>),
+    folder(borrow<volume>),
+  }
+
+  wait-for-device: func(timeout-ms: u32) -> result<connection, error>;
+}
+
+interface dataset {
+  use types.{error, identity};
+
+  record channel {
+    id: u32,
+    label: string,
+    quantity: option<string>,
+    // Required: a graph means nothing without it. A raw signal says what it
+    // counts ("counts"); a value without dimension says "1".
+    unit: string,
+    position-m: option<f64>,
+  }
+
+  enum quality { ok, missing, out-of-range, suspect, excluded }
+
+  record column {
+    channel: u32,
+    values: list<f64>,
+    quality-flags: list<quality>,
+  }
+
+  record event {
+    at-micros: s64,
+    kind: string,
+    vendor-code: option<u32>,
+    detail: option<string>,
+  }
+
+  resource sink {
+    device: func(value: identity);
+    time-basis: func(offset-seconds: option<s32>, zone-name: option<string>);
+    channels: func(values: list<channel>);
+    samples: func(series: u32, times-micros: list<s64>, columns: list<column>)
+      -> result<_, error>;
+    events: func(values: list<event>) -> result<_, error>;
+    attachment: func(name: string, media-type: string, bytes: list<u8>) -> result<_, error>;
+    title: func(text: string);
+    // What the user should know about the data, such as a file cut short.
+    warning: func(message: string);
+  }
+}
+
+// What a driver already knows while it downloads, drawn as it arrives. Optional,
+// and only for the screen: the data that counts is what `decode` makes of the
+// archived raw bytes.
+interface preview {
+  use dataset.{channel, column};
+
+  channels: func(values: list<channel>);
+  samples: func(series: u32, times-micros: list<s64>, columns: list<column>);
+}
+
+interface driver {
+  use types.{error, identity, device-state, recording, field, setting, action, export-format};
+  use transports.{link, file};
+  use dataset.{sink};
+
+  identify: func(device: link) -> result<identity, error>;
+  status: func(device: link) -> result<device-state, error>;
+  download: func(device: link) -> result<list<recording>, error>;
+
+  launch-form: func(device: link) -> result<list<field>, error>;
+  check-launch: func(device: link, settings: list<setting>) -> result<string, error>;
+  launch: func(device: link, settings: list<setting>) -> result<_, error>;
+  stop: func(device: link) -> result<_, error>;
+
+  actions: func(device: link) -> result<list<action>, error>;
+  run-action: func(device: link, id: string, settings: list<setting>) -> result<_, error>;
+
+  // unsupported: not a file of this extension. invalid-data: it is, and
+  // other options may make it readable (OLS then offers the text file options:
+  // utc-offset in seconds, date-order mdy, dmy or ymd, delimiter).
+  decode: func(sources: list<file>, options: list<setting>, output: borrow<sink>)
+    -> result<_, error>;
+  // The formats render can write from these files.
+  export-formats: func(sources: list<file>) -> list<export-format>;
+  render: func(format: string, sources: list<file>, options: list<setting>)
+    -> result<list<u8>, error>;
+
+  // Exchange between the screens and the extension code; the content (JSON) is theirs.
+  command: func(name: string, device: option<link>, payload: string) -> result<string, error>;
+}
+
+world logger-driver {
+  import host;
+  import transports;
+  import dataset;
+  import preview;
+  export driver;
+}

@@ -1,0 +1,13 @@
+[package]
+name = "transport-simulator"
+description = "Transport implementation: simulator."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+core-driver = { path = "../core-driver" }
+
+[lints]
+workspace = true

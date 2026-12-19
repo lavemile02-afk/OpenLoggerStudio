@@ -1,0 +1,15 @@
+[package]
+name = "core-export"
+description = "Export profiles."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"
+core-model = { path = "../core-model" }
+core-units = { path = "../core-units" }
+
+[lints]
+workspace = true

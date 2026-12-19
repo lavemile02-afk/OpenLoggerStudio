@@ -1,0 +1,9 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+# The application works offline: no sockets.
+disallowed-types = [
+    { path = "std::net::TcpListener", reason = "no network access" },
+    { path = "std::net::TcpStream", reason = "no network access" },
+    { path = "std::net::UdpSocket", reason = "no network access" },
+]

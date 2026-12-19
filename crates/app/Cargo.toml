@@ -1,0 +1,36 @@
+[package]
+name = "openloggerstudio"
+description = "Desktop application (Tauri shell, mock-up stage)."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[features]
+default = ["custom-protocol"]
+# Serves the built interface from the binary: no development server is used.
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+core-archive = { path = "../core-archive" }
+core-driver = { path = "../core-driver" }
+core-model = { path = "../core-model" }
+core-units = { path = "../core-units" }
+driver-wasm = { path = "../driver-wasm" }
+engine = { path = "../engine" }
+rfd = { version = "0.18.0", default-features = false, features = ["gtk3"] }
+serde = { version = "1.0.229", features = ["derive"] }
+tauri = { version = "2", features = [] }
+time = { version = "0.3", features = ["local-offset"] }
+transport-hid = { path = "../transport-hid" }
+transport-recorder = { path = "../transport-recorder" }
+transport-serial = { path = "../transport-serial" }
+transport-simulator = { path = "../transport-simulator" }
+transport-usb = { path = "../transport-usb" }
+ts-rs = "12.0.1"
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "core-driver"
+description = "Driver, transport and matcher traits, and the driver registry."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+core-model = { path = "../core-model" }
+sha2 = "0.11"
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2"
+
+[lints]
+workspace = true

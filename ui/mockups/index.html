@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Open Logger Studio : maquettes</title>
+<style>
+  /* Static mock-ups with made-up data. No external resource. */
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; }
+  button, select { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* One set of tokens per direction and theme. */
+  body[data-v="atelier"] { --bg:#1e1e21; --side:#262629; --raise:#303034; --line:#38383d; --text:#dcdcde; --dim:#8e8e96; --accent:#9d86e9; --on:#17131f; --a:#9d86e9; --b:#e2a356; --radius:6px; }
+  body[data-v="atelier"][data-t="light"] { --bg:#ffffff; --side:#f5f5f6; --raise:#e9e9ec; --line:#dfdfe3; --text:#222225; --dim:#6c6c75; --accent:#6a4bd1; --on:#ffffff; --a:#6a4bd1; --b:#a86312; }
+  body[data-v="riviere"] { --bg:#0f1c22; --side:#14252d; --raise:#1d343e; --line:#23404b; --text:#d9e8ea; --dim:#7f9da5; --accent:#45c4c0; --on:#06201f; --a:#45c4c0; --b:#f08a75; --radius:12px; }
+  body[data-v="riviere"][data-t="light"] { --bg:#fbfdfd; --side:#eaf3f3; --raise:#d8e9ea; --line:#d0e1e3; --text:#10272e; --dim:#54727a; --accent:#08706f; --on:#ffffff; --a:#08706f; --b:#b4432c; }
+  body[data-v="releve"] { --bg:#17191c; --side:#1d2024; --raise:#272b31; --line:#30353c; --text:#e6e7e9; --dim:#8b929c; --accent:#5b9dff; --on:#081426; --a:#5b9dff; --b:#ff9d5c; --radius:3px; }
+  body[data-v="releve"][data-t="light"] { --bg:#ffffff; --side:#f3f4f6; --raise:#e6e9ed; --line:#d7dbe0; --text:#17191c; --dim:#616975; --accent:#1761d6; --on:#ffffff; --a:#1761d6; --b:#b85300; }
+
+  .switch { display:flex; gap:6px; align-items:center; padding:6px 10px; background:#000; color:#ddd; font-size:12px; }
+  .switch button { background:#1c1c1c; border:1px solid #444; border-radius:4px; padding:3px 10px; }
+  .switch button[aria-pressed="true"] { background:#eee; color:#000; }
+  .switch span { margin-right:4px; color:#999; } .switch .gap { flex:1; }
+
+  .app { flex:1; min-height:0; display:grid; grid-template-columns: 44px 232px 1fr 220px; }
+  body[data-v="riviere"] .app { grid-template-columns: 264px 1fr; }
+  body[data-v="releve"] .app { grid-template-columns: 56px 1fr 250px; }
+
+  .ribbon { background:var(--side); border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; padding:8px 0; gap:4px; }
+  .ribbon button { background:none; border:0; border-radius:var(--radius); width:32px; height:32px; display:grid; place-items:center; color:var(--dim); }
+  .ribbon button:hover, .ribbon .on { background:var(--raise); color:var(--text); }
+  .ribbon .end { margin-top:auto; }
+  body[data-v="releve"] .ribbon button { width:44px; height:44px; }
+  body[data-v="riviere"] .ribbon, body[data-v="releve"] .side { display:none; }
+
+  aside { background:var(--side); overflow:auto; min-width:0; }
+  .side { border-right:1px solid var(--line); padding:10px 8px; }
+  .info { border-left:1px solid var(--line); padding:14px; }
+  body[data-v="riviere"] .info { display:none; }
+  h2 { font-size:12px; font-weight:600; color:var(--dim); margin:12px 8px 4px; }
+  .info h2 { margin:14px 0 6px; } .info h2:first-child { margin-top:0; }
+  .row { display:flex; gap:8px; align-items:center; padding:5px 8px; border-radius:var(--radius); white-space:nowrap; overflow:hidden; }
+  .row:hover { background:var(--raise); }
+  .row.on { background:var(--raise); }
+  .row small { margin-left:auto; color:var(--dim); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); flex:none; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; } dt { color:var(--dim); } dd { text-align:right; }
+
+  main { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .tabs { display:flex; background:var(--side); border-bottom:1px solid var(--line); padding:6px 8px 0; gap:2px; }
+  .tab { padding:5px 14px; border-radius:var(--radius) var(--radius) 0 0; color:var(--dim); }
+  .tab.on { background:var(--bg); color:var(--text); }
+  body[data-v="riviere"] .tabs { display:none; }
+  .head { display:flex; align-items:center; gap:14px; padding:12px 18px 4px; flex-wrap:wrap; }
+  h1 { font-size:17px; font-weight:600; letter-spacing:-.01em; }
+  body[data-v="riviere"] h1 { font-family:"Sitka Text", Cambria, Georgia, serif; font-size:22px; }
+  .head .sub { color:var(--dim); }
+  .head .tools { margin-left:auto; display:flex; gap:6px; }
+  .btn { display:flex; gap:6px; align-items:center; background:var(--raise); border:1px solid transparent; border-radius:var(--radius); padding:5px 11px; }
+  .btn.main { background:var(--accent); color:var(--on); font-weight:600; }
+
+  /* The transfer: a bar with its numbers, above the chart it fills. */
+  .transfer { display:flex; align-items:center; gap:12px; margin:6px 18px 0; padding:8px 12px; border:1px solid var(--line); border-radius:var(--radius); }
+  .transfer .bar { flex:1; height:6px; border-radius:3px; background:var(--raise); overflow:hidden; }
+  .transfer .bar i { display:block; height:100%; width:0; background:var(--accent); }
+  .transfer b { font-weight:600; min-width:4ch; text-align:right; }
+  .transfer span { color:var(--dim); white-space:nowrap; }
+
+  .plot { flex:1; min-height:0; position:relative; margin:4px 10px 8px; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .tip { position:absolute; top:8px; left:64px; color:var(--dim); pointer-events:none; }
+  footer { display:flex; gap:16px; padding:4px 14px; border-top:1px solid var(--line); color:var(--dim); font-size:12px; }
+  footer span:last-child { margin-left:auto; }
+
+  @media (max-width: 900px) { .app { grid-template-columns: 44px 1fr !important; } .side, .info { display:none !important; } body[data-v="riviere"] .ribbon { display:flex; } }
+</style>
+<body data-v="atelier" data-t="dark">
+<nav class="switch" aria-label="Maquettes">
+  <span>Direction</span>
+  <button data-set="v" value="atelier">1. Atelier</button>
+  <button data-set="v" value="riviere">2. Rivière</button>
+  <button data-set="v" value="releve">3. Relevé</button>
+  <span class="gap"></span>
+  <button data-set="t" value="dark">Sombre</button>
+  <button data-set="t" value="light">Clair</button>
+  <button id="replay">Rejouer le téléchargement</button>
+</nav>
+
+<div class="app">
+  <div class="ribbon">
+    <button class="on" title="Recordings"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 4-8 5 9"/></svg></button>
+    <button title="Read a logger"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg></button>
+    <button title="Open a file"><svg viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></svg></button>
+    <button title="Extensions"><svg viewBox="0 0 24 24"><path d="M9 4h6v4h4v6h-4v6H9v-6H5V8h4z"/></svg></button>
+    <button class="end" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M18 6l-2 2m-8 8-2 2"/></svg></button>
+  </div>
+
+  <aside class="side">
+    <div class="row"><button class="btn main" style="width:100%;justify-content:center"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>Read a logger</button></div>
+    <h2>Connected</h2>
+    <div class="row"><span class="dot"></span>Simulated logger<small>USB</small></div>
+    <h2>Recordings</h2>
+    <div class="row on">Station amont<small>17 déc.</small></div>
+    <div class="row">Station aval<small>17 déc.</small></div>
+    <div class="row">Puits 3<small>2 nov.</small></div>
+    <div class="row">Baromètre<small>2 nov.</small></div>
+    <h2>Extensions</h2>
+    <div class="row">Example driver<small>0.0.0</small></div>
+    <div class="row">Install from file…</div>
+  </aside>
+
+  <main>
+    <div class="tabs"><div class="tab on">Station amont</div><div class="tab">Station aval</div></div>
+    <div class="head">
+      <h1>Station amont</h1>
+      <span class="sub">SIM0001, 1 h interval</span>
+      <div class="tools">
+        <button class="btn">Show all</button>
+        <button class="btn"><svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 21h16"/></svg>Export CSV</button>
+      </div>
+    </div>
+    <div class="transfer" role="status">
+      <span id="state">Reading the logger</span>
+      <div class="bar"><i id="fill"></i></div>
+      <b id="percent">0 %</b>
+      <span id="count">0 samples</span>
+      <button class="btn" id="cancel">Cancel</button>
+    </div>
+    <div class="plot"><canvas id="chart" aria-label="Water level and temperature over time"></canvas><div class="tip" id="tip"></div></div>
+    <footer><span>Raw data archived before decoding</span><span>Read only</span></footer>
+  </main>
+
+  <aside class="info">
+    <h2>Channels</h2>
+    <div class="row"><span class="dot" style="background:var(--a)"></span>Water level<small>m</small></div>
+    <div class="row"><span class="dot" style="background:var(--b)"></span>Temperature<small>°C</small></div>
+    <h2>Recording</h2>
+    <dl><dt>Samples</dt><dd>6 000</dd><dt>From</dt><dd>2026-09-01</dd><dt>To</dt><dd>2027-05-08</dd><dt>Model</dt><dd>SimLogger</dd></dl>
+    <h2>Statistics</h2>
+    <dl><dt>Lowest</dt><dd id="min"></dd><dt>Highest</dt><dd id="max"></dd><dt>Mean</dt><dd id="mean"></dd></dl>
+  </aside>
+</div>
+
+<script>
+const N = 6000, START = Date.UTC(2026, 8, 1), HOUR = 3600e3
+const level = [], temp = []
+for (let i = 0; i < N; i++) {
+  const rain = [700, 1900, 2250, 4300, 5100].reduce((s, at) => s + (i > at ? 0.55 * Math.exp(-(i - at) / 140) * Math.min(1, (i - at) / 18) : 0), 0)
+  level.push(1.15 + 0.18 * Math.sin(i / 900) + rain + 0.012 * Math.sin(i / 3.8) + 0.008 * Math.sin(i * 1.7))
+  temp.push(8.5 + 7.5 * Math.cos((i + 500) / N * 5.6) + 0.8 * Math.sin(i / 3.8) + 0.3 * Math.sin(i / 61))
+}
+const $ = id => document.getElementById(id)
+const canvas = $('chart'), g = canvas.getContext('2d')
+let shown = N, frame = 0, hover = null
+const css = name => getComputedStyle(document.body).getPropertyValue(name).trim()
+
+function draw() {
+  const box = canvas.getBoundingClientRect(), ratio = devicePixelRatio || 1
+  canvas.width = box.width * ratio; canvas.height = box.height * ratio
+  g.setTransform(ratio, 0, 0, ratio, 0, 0)
+  const style = document.body.dataset.v
+  const left = 52, right = box.width - (style === 'releve' ? 12 : 44), bottom = box.height - 24
+  g.font = '12px "Segoe UI", sans-serif'
+  const x = i => left + i / (N - 1) * (right - left)
+  // "releve" stacks one panel per channel; the others share one panel.
+  const panels = style === 'releve'
+    ? [{ data: level, lo: 0.8, hi: 2.0, top: 10, bot: bottom * 0.6, color: '--a', unit: 'm' },
+       { data: temp, lo: 0, hi: 18, top: bottom * 0.66, bot: bottom, color: '--b', unit: '°C' }]
+    : [{ data: level, lo: 0.8, hi: 2.0, top: 14, bot: bottom, color: '--a', unit: 'm' },
+       { data: temp, lo: -12, hi: 18, top: 14, bot: bottom, color: '--b', unit: '°C', onRight: true }]
+  for (const p of panels) {
+    const y = v => p.bot - (v - p.lo) / (p.hi - p.lo) * (p.bot - p.top)
+    for (let k = 0; k <= 4; k++) {
+      const v = p.lo + (p.hi - p.lo) * k / 4
+      if (!p.onRight) { g.strokeStyle = css('--line'); g.lineWidth = 1; g.beginPath(); g.moveTo(left, Math.round(y(v)) + .5); g.lineTo(right, Math.round(y(v)) + .5); g.stroke() }
+      g.fillStyle = p.onRight ? css(p.color) : css('--dim'); g.textAlign = p.onRight ? 'left' : 'right'
+      g.fillText(v.toFixed(p.unit === 'm' ? 1 : 0) + (k === 4 ? ' ' + p.unit : ''), p.onRight ? right + 8 : left - 8, y(v) + 4)
+    }
+    const path = () => { g.beginPath(); for (let i = 0; i < shown; i += 3) g.lineTo(x(i), y(p.data[i])) }
+    if (style === 'riviere' && !p.onRight && shown > 1) {
+      // The water fills the area under its level.
+      const water = g.createLinearGradient(0, p.top, 0, p.bot)
+      water.addColorStop(0, css(p.color) + '66'); water.addColorStop(1, css(p.color) + '05')
+      path(); g.lineTo(x(shown - 1), p.bot); g.lineTo(left, p.bot); g.fillStyle = water; g.fill()
+    }
+    path(); g.strokeStyle = css(p.color); g.lineWidth = p.onRight ? 1 : 1.7; g.globalAlpha = p.onRight ? .75 : 1; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1
+    if (shown > 0 && shown < N) {
+      // The point being read.
+      g.fillStyle = css(p.color); g.beginPath(); g.arc(x(shown - 1), y(p.data[shown - 1]), 4, 0, 7); g.fill()
+    }
+    if (hover !== null && hover < shown) { g.beginPath(); g.arc(x(hover), y(p.data[hover]), 3.5, 0, 7); g.fillStyle = css(p.color); g.fill() }
+  }
+  g.fillStyle = css('--dim'); g.textAlign = 'center'
+  for (const month of [8, 9, 10, 11, 12, 13, 14, 15, 16]) {
+    const at = Date.UTC(2026, month, 1), i = (at - START) / HOUR
+    if (i >= 0 && i < N) g.fillText(new Date(at).toLocaleDateString('en', { month: 'short', timeZone: 'UTC' }), x(i) + (i ? 0 : 12), box.height - 6)
+  }
+  if (hover !== null && hover < shown) {
+    g.strokeStyle = css('--dim'); g.lineWidth = 1; g.beginPath(); g.moveTo(x(hover), 8); g.lineTo(x(hover), bottom); g.stroke()
+    $('tip').textContent = `${new Date(START + hover * HOUR).toISOString().slice(0, 16).replace('T', ' ')}   ${level[hover].toFixed(3)} m   ${temp[hover].toFixed(2)} °C`
+  } else $('tip').textContent = ''
+}
+
+function progress() {
+  const percent = Math.floor(shown / N * 100), done = shown >= N
+  $('fill').style.width = shown / N * 100 + '%'
+  $('percent').textContent = percent + ' %'
+  $('count').textContent = shown.toLocaleString('fr') + ' samples'
+  $('state').textContent = done ? 'Transfer complete' : 'Reading the logger'
+  $('cancel').hidden = done
+  const part = level.slice(0, shown)
+  if (part.length) {
+    $('min').textContent = Math.min(...part).toFixed(3) + ' m'
+    $('max').textContent = Math.max(...part).toFixed(3) + ' m'
+    $('mean').textContent = (part.reduce((a, b) => a + b, 0) / part.length).toFixed(3) + ' m'
+  }
+}
+
+function replay(from = 0, duration = 7000) {
+  cancelAnimationFrame(frame)
+  const started = performance.now()
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const tick = now => {
+    shown = still ? N : Math.min(N, from + Math.floor((now - started) / duration * N))
+    draw(); progress()
+    if (shown < N) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
+}
+
+function choose(key, value) {
+  document.body.dataset[key] = value
+  for (const b of document.querySelectorAll('[data-set]')) b.setAttribute('aria-pressed', document.body.dataset[b.dataset.set] === b.value)
+  draw()
+}
+for (const b of document.querySelectorAll('[data-set]')) b.onclick = () => choose(b.dataset.set, b.value)
+$('replay').onclick = () => replay()
+$('cancel').onclick = () => cancelAnimationFrame(frame)
+canvas.onmousemove = e => { const w = canvas.clientWidth - 52 - (document.body.dataset.v === 'releve' ? 12 : 44); hover = Math.max(0, Math.min(N - 1, Math.round((e.offsetX - 52) / w * (N - 1)))); draw() }
+canvas.onmouseleave = () => { hover = null; draw() }
+addEventListener('resize', draw)
+
+// ?v=riviere&t=light&at=3500 shows one state, without motion.
+const query = new URLSearchParams(location.search)
+choose('v', query.get('v') ?? 'atelier'); choose('t', query.get('t') ?? 'dark')
+if (query.has('at')) { shown = Number(query.get('at')); draw(); progress() } else replay()
+</script>
+</body>
+</html>

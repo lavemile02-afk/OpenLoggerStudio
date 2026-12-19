@@ -1,0 +1,16 @@
+[package]
+name = "openloggerstudio-cli"
+description = "Command-line interface."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+core-driver = { path = "../core-driver" }
+core-units = { path = "../core-units" }
+driver-wasm = { path = "../driver-wasm" }
+engine = { path = "../engine" }
+
+[lints]
+workspace = true

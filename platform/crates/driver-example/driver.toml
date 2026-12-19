@@ -1,0 +1,9 @@
+contract = "0.1"
+id = "https://example.org/openloggerstudio/driver-example"
+name = "Example driver (Rust)"
+version = "0.0.0"
+license = "MIT OR Apache-2.0"
+capabilities = ["identify", "status", "download", "decode"]
+
+[[access.serial]]
+baud-rates = [9600]

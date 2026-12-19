@@ -1,0 +1,13 @@
+[package]
+name = "core-units"
+description = "Quantity system: dimensions, units, conversions."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+
+
+[lints]
+workspace = true

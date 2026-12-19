@@ -1,0 +1,23 @@
+[package]
+name = "driver-example"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+# Workspace lints, listed manually because wit-bindgen generated code needs
+# unsafe (the workspace forbids it); our own code still avoids unsafe.
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+disallowed_types = "deny"
+
+[dependencies]
+wit-bindgen = "0.64.1"

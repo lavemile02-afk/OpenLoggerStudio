@@ -1,0 +1,26 @@
+[package]
+name = "platform-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "platform-host"
+path = "src/main.rs"
+
+# Workspace lints, listed manually because wasmtime bindgen! generates unsafe
+# code (the workspace forbids it); our own code still avoids unsafe.
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+disallowed_types = "deny"
+
+[dependencies]
+wasmtime = { version = "51.0.2", features = ["component-model"] }
+wasmtime-wasi = "51.0.2"
+time = { version = "0.3", features = ["local-offset"] }
